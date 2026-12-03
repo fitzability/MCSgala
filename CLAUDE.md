@@ -1,11 +1,11 @@
-# Working on mcsgala.com
+# Working on mcsgala.org
 
 Read README.md first. It explains the folders, the build and the deploy.
 
 ## Who this is for
 Tony Fitzgerald, an MCS board member, leads the site. Krista Post (Development Director, events@mcsfl.com)
 owns gala facts and Auctria settings. Cheryl Andrews (COO) approves facts and figures before launch.
-The full plan is the "mcsgala.com build and launch plan" doc in Tony's Claude artifacts.
+The full plan is the "mcsgala.org build and launch plan" doc in Tony's Claude artifacts.
 
 ## Rules for any change
 - Build with `python3 build.py` and never hand-edit `public/`.
@@ -19,4 +19,6 @@ The full plan is the "mcsgala.com build and launch plan" doc in Tony's Claude ar
   CH5547, the abuse hotline, and photo credits for CC BY images.
 - Accessibility: WCAG 2.1 AA, the "Pause the fish" button, reduced-motion support, alt text on real photos.
 - Auctria's data feed (`api.auctria.com/API/...`) is undocumented. If it changes, fix
-  `functions/api/snapshot.js` and `fetch_snapshot()` in `build.py` together; they share the same logic.
+  `fetch_snapshot()` in `build.py`; the twice-daily workflow opens a "Site health check failed" issue when it breaks.
+- Hosting is GitHub Pages through `.github/workflows/site.yml`. Links in pages are written site-relative
+  by the build so the site works at its github.io preview address and at mcsgala.org.

@@ -1,0 +1,95 @@
+name: Build, publish and check mcsgala.org
+
+# Runs on every push, and twice a day on its own:
+#   6:05 AM and 6:05 PM Eastern (11:05 and 23:05 UTC). GitHub can start scheduled runs a few minutes late.
+# Each scheduled run pulls Auctria's numbers and sponsor logos, rebuilds the site, saves a line to
+# content/history.csv, publishes, then checks the live pages and the Auctria links.
+# If anything fails, it opens a GitHub issue titled "Site health check failed", which emails the repo owner.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '5 11 * * *'
+    - cron: '5 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  issues: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Pull Auctria numbers and build the site
+        run: python build.py --strict ${{ github.event_name != 'push' && '--log' || '' }}
+      - name: Check the built site
+        run: python tools/health.py --built
+      - name: Save the numbers history
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "mcsgala-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/snapshot.json content/history.csv
+          git diff --cached --quiet || git commit -m "Auctria numbers, $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  live-check:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the live site and the Auctria links
+        run: |
+          sleep 45
+          python tools/health.py --live "${{ needs.deploy.outputs.page_url }}"
+
+  report:
+    needs: [build, deploy, live-check]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = 'Site health check failed';
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', per_page: 50 });
+            const existing = open.data.find(i => i.title === title);
+            const when = new Date().toLocaleString('en-US', { timeZone: 'America/New_York' });
+            if (existing) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body: `Failed again on ${when} Eastern. Details: ${run}` });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title,
+                body: `The ${when} Eastern check of mcsgala.org failed. The site keeps showing the last good numbers.\n\nOpen the run for the reason: ${run}\n\nClose this issue once it's fixed.` });
+            }

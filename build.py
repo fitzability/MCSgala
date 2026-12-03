@@ -1,7 +1,9 @@
-"""Build mcsgala.com into public/.
+"""Build mcsgala.org into public/.
 
     python3 build.py            # pulls Auctria's current numbers, then builds
     python3 build.py --offline  # uses the last saved snapshot in content/snapshot.json
+    python3 build.py --strict   # fails if Auctria can't be read (the twice-daily check uses this)
+    python3 build.py --log      # also adds a line to content/history.csv
 
 Edit the page in src/site.html, the MCS-only answers in content/facts.json and page titles in
 content/site.json. Never edit public/ by hand: every build rewrites it.
@@ -215,12 +217,55 @@ def render(base, view, page, path, noindex=False, canonical_path=None):
     set_meta(soup, page, DOMAIN + (canonical_path or path), noindex)
     write(path, soup)
 
+def relative(html, path):
+    """Site-root links become relative, so the site works at its GitHub preview address
+    (username.github.io/mcsgala/) and at mcsgala.org alike."""
+    depth = len([p for p in path.strip('/').split('/') if p])
+    pre = '../' * depth
+    html = re.sub(r'(href|src)="/(?!/)', lambda m: f'{m.group(1)}="{pre}', html)
+    html = re.sub(r'(href|src)=""', lambda m: f'{m.group(1)}="{pre or "./"}"', html)
+    html = re.sub(r'url\((["\']?)/(?!/)', lambda m: f'url({m.group(1)}{pre}', html)
+    return html
+
 def write(path, soup):
     out = os.path.join(OUT, path.strip('/'), 'index.html') if path != '/404' else os.path.join(OUT, '404.html')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     html = str(soup)
+    if path != '/404': html = relative(html, path)
     if not html.lstrip().lower().startswith('<!doctype'): html = '<!doctype html>' + html
     open(out, 'w', encoding='utf-8').write(html)
+
+
+def ga4_snippet(soup):
+    """Google Analytics 4, only when content/site.json has an ID. QR visitors (?qr) are recorded as
+    source qr / medium print, and the linker carries the visit across to Auctria's pages."""
+    gid = SITE.get('ga4')
+    if not gid: return
+    u = SITE['qr']['utm']
+    qs = '&'.join(f'{k}={v}' for k, v in u.items())
+    domains = json.dumps(SITE.get('ga4_linker_domains', []))
+    s1 = soup.new_tag('script', attrs={'async': None, 'src': f'https://www.googletagmanager.com/gtag/js?id={gid}'})
+    s2 = soup.new_tag('script')
+    s2.string = (
+        "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());"
+        "var mcsCfg={linker:{domains:" + domains + ",accept_incoming:true}};"
+        "if(/[?&]qr(=|&|$)/.test(location.search)){mcsCfg.page_location=location.origin+location.pathname+'?" + qs + "';}"
+        f"gtag('config','{gid}',mcsCfg);"
+    )
+    soup.head.append(s1); soup.head.append(s2)
+
+
+def log_history(snap):
+    path = os.path.join(ROOT, 'content/history.csv')
+    states = [level_state(l)[0] for l in snap['levels']]
+    spots = sum(l['left'] for l in snap['levels'] if l['left'] < 9999 and l['left'] <= l['qty'])
+    row = [snap['updated'], f"{snap['raised']:.2f}", f"{snap['goal']:.0f}",
+           str(round(100 * snap['raised'] / snap['goal']) if snap['goal'] else 0), str(len(states)),
+           str(states.count('open')), str(states.count('partial')), str(states.count('claimed')), str(spots)]
+    new = not os.path.exists(path)
+    with open(path, 'a') as f:
+        if new: f.write('checked_at_utc,raised,goal,percent,levels,levels_open,levels_partly_claimed,levels_claimed,sponsor_spots_left\n')
+        f.write(','.join(row) + '\n')
 
 
 def main():
@@ -230,10 +275,14 @@ def main():
     else:
         try:
             snap = fetch_snapshot()
+            if not snap['levels'] or not snap['goal']: raise ValueError('Auctria returned no sponsorship levels or goal')
             json.dump(snap, open(SNAP_FILE, 'w'), indent=1)
         except Exception as e:
+            if '--strict' in sys.argv:
+                print('HEALTH CHECK FAILED: could not read Auctria:', e); sys.exit(1)
             print('Could not reach Auctria, using the saved snapshot:', e)
             snap = json.load(open(SNAP_FILE))
+    if '--log' in sys.argv: log_history(snap)
 
     # fresh public/ (keep downloaded logos between builds)
     keep = os.path.join(ROOT, '.logo-cache')
@@ -252,12 +301,13 @@ def main():
     base = BeautifulSoup(open(os.path.join(ROOT, 'src/site.html'), encoding='utf-8').read(), 'html.parser')
     apply_facts(base)
     apply_snapshot(base, snap, logos)
-    s = base.new_tag('script', src='/js/live.js', defer=None); base.body.append(s) if base.body else base.append(s)
+    ga4_snippet(base)
+    s = base.new_tag('script', src='/js/track.js', defer=None); base.body.append(s)
 
     for page in SITE['pages']:
         render(base, page['view'], page, page['path'])
     home = SITE['pages'][0]
-    render(base, 'home', home, SITE['qr']['path'], noindex=True, canonical_path='/')
+    render(base, 'home', home, SITE['qr']['lands_on'], noindex=True, canonical_path='/')
 
     # 404
     soup = copy.copy(base)
@@ -273,6 +323,9 @@ def main():
     for s in soup.find_all('script', type='application/ld+json'): s.decompose()
     set_meta(soup, {'title': 'Page not found | Waves of Hope Gala 2027', 'description': home['description']}, DOMAIN + '/', noindex=True)
     write('/404', soup)
+
+    os.makedirs(os.path.join(OUT, 'data'), exist_ok=True)
+    json.dump(snap, open(os.path.join(OUT, 'data/snapshot.json'), 'w'), indent=1)
 
     # robots, sitemap, llms.txt
     today = datetime.date.today().isoformat()

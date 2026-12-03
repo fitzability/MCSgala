@@ -3,7 +3,7 @@
 > The Waves of Hope Gala celebrates 50 years of Manatee Children's Services (MCS), the Child Advocacy Center serving Manatee County, Florida, since 1977. Saturday, February 20, 2027, 6:30 to 10:30 PM, at Mote SEA (Mote Science Education Aquarium), 225 University Town Center Drive, Sarasota, FL 34243.
 
 - Tickets: $200 per person (fair market value $130), $375 per pair (fair market value $260). Sold through Auctria, MCS's gala checkout.
-- Sponsorships: 22 levels, from $250 to $20,000. Claimed levels show the sponsor's logo on mcsgala.com.
+- Sponsorships: 22 levels, from $250 to $20,000. Claimed levels show the sponsor's logo on mcsgala.org.
 - What the night is: dinner, drinks and a dressed-up evening inside Sarasota's new aquarium, beside the sharks and manatees, raising money for children and families.
 - Dress code: {{dress_code}}
 - Parking and valet: {{parking}}
@@ -12,11 +12,11 @@
 
 ## Pages
 
-- [Home](https://mcsgala.com/): date, venue, tickets, countdown and the live fundraising total
-- [Sponsorships](https://mcsgala.com/sponsorships/): every level, what it costs, and which are claimed
-- [An Evening at Mote SEA](https://mcsgala.com/mote-sea/): the venue, getting there, and what guests will see
-- [What to Wear](https://mcsgala.com/what-to-wear/): ideas for gowns, suits and tuxedos
-- [Questions](https://mcsgala.com/questions/): tax deductibility, ticket transfers, where the money goes
+- [Home](https://mcsgala.org/): date, venue, tickets, countdown and the live fundraising total
+- [Sponsorships](https://mcsgala.org/sponsorships/): every level, what it costs, and which are claimed
+- [An Evening at Mote SEA](https://mcsgala.org/mote-sea/): the venue, getting there, and what guests will see
+- [What to Wear](https://mcsgala.org/what-to-wear/): ideas for gowns, suits and tuxedos
+- [Questions](https://mcsgala.org/questions/): tax deductibility, ticket transfers, where the money goes
 
 ## Buy tickets, sponsor or give
 

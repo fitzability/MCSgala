@@ -1,5 +1,5 @@
 {
-  "domain": "https://mcsgala.com",
+  "domain": "https://mcsgala.org",
   "auction": "db65364e-5c8a-4b2d-8ad3-bc76ae1afbc5",
   "links": {
     "tickets": "https://event.auctria.com/db65364e-5c8a-4b2d-8ad3-bc76ae1afbc5/a809178051b511ea91bae14d12592328",
@@ -7,8 +7,13 @@
     "give": "https://event.auctria.com/db65364e-5c8a-4b2d-8ad3-bc76ae1afbc5/10a16db04efd11ec8068798fa2ce2f43"
   },
   "qr": {
-    "path": "/scan/",
-    "utm": {"utm_source": "qr", "utm_medium": "print", "utm_campaign": "waves-of-hope-2027"}
+    "url": "https://mcsgala.org/?qr",
+    "lands_on": "/scan/",
+    "utm": {
+      "utm_source": "qr",
+      "utm_medium": "print",
+      "utm_campaign": "waves-of-hope-2027"
+    }
   },
   "pages": [
     {
@@ -41,5 +46,11 @@
       "title": "Questions | Waves of Hope Gala 2027 at Mote SEA",
       "description": "Answers about tickets, tax deductibility, sponsorships and the evening at the Waves of Hope Gala, February 20, 2027, at Mote SEA in Sarasota."
     }
+  ],
+  "ga4": null,
+  "ga4_linker_domains": [
+    "mcsgala.org",
+    "auctria.com",
+    "auctria.events"
   ]
 }
