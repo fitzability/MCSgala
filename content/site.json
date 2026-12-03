@@ -1,0 +1,45 @@
+{
+  "domain": "https://mcsgala.com",
+  "auction": "db65364e-5c8a-4b2d-8ad3-bc76ae1afbc5",
+  "links": {
+    "tickets": "https://event.auctria.com/db65364e-5c8a-4b2d-8ad3-bc76ae1afbc5/a809178051b511ea91bae14d12592328",
+    "sponsorships": "https://event.auctria.com/db65364e-5c8a-4b2d-8ad3-bc76ae1afbc5/00bf75f0a81f4b06a0d69fc7cba21838",
+    "give": "https://event.auctria.com/db65364e-5c8a-4b2d-8ad3-bc76ae1afbc5/10a16db04efd11ec8068798fa2ce2f43"
+  },
+  "qr": {
+    "path": "/scan/",
+    "utm": {"utm_source": "qr", "utm_medium": "print", "utm_campaign": "waves-of-hope-2027"}
+  },
+  "pages": [
+    {
+      "view": "home",
+      "path": "/",
+      "title": "Waves of Hope Gala 2027 at Mote SEA, Sarasota | Manatee Children's Services",
+      "description": "Waves of Hope Gala 2027 at Mote SEA, Sarasota. Saturday, February 20, 2027, 6:30 to 10:30 PM. Celebrate 50 years of Manatee Children's Services with dinner beside the sharks and manatees."
+    },
+    {
+      "view": "sponsorships",
+      "path": "/sponsorships/",
+      "title": "Sponsorships | Waves of Hope Gala 2027 at Mote SEA",
+      "description": "Every sponsorship level for the Waves of Hope Gala at Mote SEA in Sarasota, February 20, 2027, from $250 to $20,000, with live availability and sponsor logos."
+    },
+    {
+      "view": "mote-sea",
+      "path": "/mote-sea/",
+      "title": "An Evening at Mote SEA | Waves of Hope Gala 2027",
+      "description": "Dinner beside the sharks and manatees at Mote SEA, 225 University Town Center Drive, Sarasota. Saturday, February 20, 2027, 6:30 to 10:30 PM."
+    },
+    {
+      "view": "what-to-wear",
+      "path": "/what-to-wear/",
+      "title": "What to Wear to the Waves of Hope Gala 2027 | Mote SEA, Sarasota",
+      "description": "Found the gown? Here's where to wear it. Ideas for gowns, suits and tuxedos for the Waves of Hope Gala at Mote SEA, February 20, 2027."
+    },
+    {
+      "view": "questions",
+      "path": "/questions/",
+      "title": "Questions | Waves of Hope Gala 2027 at Mote SEA",
+      "description": "Answers about tickets, tax deductibility, sponsorships and the evening at the Waves of Hope Gala, February 20, 2027, at Mote SEA in Sarasota."
+    }
+  ]
+}

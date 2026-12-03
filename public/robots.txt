@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /scan/
+Disallow: /api/
+
+Sitemap: https://mcsgala.com/sitemap.xml

@@ -1,0 +1,7 @@
+{
+  "_note": "Answers only MCS can give. Leave a value as null and every sentence, question and row that needs it stays off the live site. Fill it in, run python3 build.py, and it appears everywhere it belongs.",
+  "dress_code": null,
+  "parking": null,
+  "run_of_show": null,
+  "style_partners": []
+}

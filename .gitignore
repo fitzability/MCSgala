@@ -1,0 +1,5 @@
+__pycache__/
+.logo-cache/
+.wrangler/
+node_modules/
+.DS_Store
