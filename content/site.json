@@ -1,5 +1,5 @@
 {
-  "domain": "https://mcsgala.org",
+  "domain": "https://mcsgala.com",
   "auction": "db65364e-5c8a-4b2d-8ad3-bc76ae1afbc5",
   "links": {
     "tickets": "https://event.auctria.com/db65364e-5c8a-4b2d-8ad3-bc76ae1afbc5/a809178051b511ea91bae14d12592328",
@@ -49,7 +49,7 @@
   ],
   "ga4": null,
   "ga4_linker_domains": [
-    "mcsgala.org",
+    "mcsgala.com",
     "auctria.com",
     "auctria.events"
   ]

@@ -1,4 +1,4 @@
-"""Build mcsgala.org into public/.
+"""Build mcsgala.com into public/.
 
     python3 build.py            # pulls Auctria's current numbers, then builds
     python3 build.py --offline  # uses the last saved snapshot in content/snapshot.json
@@ -219,7 +219,7 @@ def render(base, view, page, path, noindex=False, canonical_path=None):
 
 def relative(html, path):
     """Site-root links become relative, so the site works at its GitHub preview address
-    (username.github.io/mcsgala/) and at mcsgala.org alike."""
+    (username.github.io/mcsgala/) and at mcsgala.com alike."""
     depth = len([p for p in path.strip('/').split('/') if p])
     pre = '../' * depth
     html = re.sub(r'(href|src)="/(?!/)', lambda m: f'{m.group(1)}="{pre}', html)

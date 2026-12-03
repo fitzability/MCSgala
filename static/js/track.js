@@ -1,5 +1,5 @@
 /* QR code tracking, from the scan to Auctria.
-   1. The print QR code opens mcsgala.org/?qr. That visit is a "qr_scan" in Google Analytics.
+   1. A QR code that opens mcsgala.com/?qr (the current print code opens the separate mcsgala.org site). That visit is a "qr_scan" in Google Analytics.
    2. For the rest of that visit, every Auctria link carries utm_source=qr, so Auctria's own
       analytics can see the visitor came from the QR code.
    3. Every click on an Auctria link is an "auctria_click", marked from_qr yes or no.

@@ -1,4 +1,4 @@
-# mcsgala.org
+# mcsgala.com
 
 The website for the **Waves of Hope Gala**, celebrating 50 years of Manatee Children's Services.
 Saturday, February 20, 2027, 6:30 to 10:30 PM, at Mote SEA, Sarasota.
@@ -43,12 +43,13 @@ At 6:05 AM and 6:05 PM Eastern, the workflow:
 5. If anything fails, opens a GitHub issue titled **Site health check failed**. GitHub emails the repo owner.
    The site keeps showing the last good numbers until the next good run.
 
-Run it any time from the repo's Actions tab: **Build, publish and check mcsgala.org**, then **Run workflow**.
+Run it any time from the repo's Actions tab: **Build, publish and check mcsgala.com**, then **Run workflow**.
 
 ## QR code tracking
 
-The print QR code (`qr/`) opens `https://mcsgala.org/?qr`. That address works today too: until
-launch, GoDaddy forwards it to Auctria.
+The print QR code in `qr/` opens `https://mcsgala.org/?qr`. mcsgala.org is a separate site, not this one,
+so those scans are not counted here. If a future QR code opens `https://mcsgala.com/?qr` instead,
+this site tracks it like this:
 
 | Step | What's recorded | Where to see it |
 | --- | --- | --- |
@@ -61,7 +62,7 @@ launch, GoDaddy forwards it to Auctria.
 To switch Google Analytics on:
 1. Create a free Google Analytics 4 property for the gala and copy its Measurement ID (it starts with `G-`).
 2. Put it in `content/site.json` as `"ga4": "G-XXXXXXX"` and push.
-3. In Google Analytics, Admin, Data streams, Configure tag settings, Configure your domains: add `mcsgala.org`, `auctria.com` and `auctria.events`.
+3. In Google Analytics, Admin, Data streams, Configure tag settings, Configure your domains: add `mcsgala.com`, `auctria.com` and `auctria.events`.
 4. In Auctria, open the event website Editor, the Site element, Site Settings, and paste the same ID into **Google Analytics Id**.
 5. Make one test purchase through the QR code and confirm each step shows up.
 
@@ -70,19 +71,23 @@ Google Analytics uses cookies. Auctria marks its Google Analytics option as an a
 ## Hosting and the domain
 
 GitHub Pages hosts the site for free from this repository (Settings, Pages, Source: **GitHub Actions**;
-Custom domain: **mcsgala.org**; then **Enforce HTTPS** once it's offered).
+Custom domain: **mcsgala.com**; then **Enforce HTTPS** once GitHub offers it). Preview address before the DNS
+switch: https://fitzability.github.io/MCSgala/ (it redirects to mcsgala.com once the custom domain is set).
 
-mcsgala.org's DNS is at GoDaddy (nameservers pdns13/pdns14.domaincontrol.com). To point it at the site:
+mcsgala.com is registered at Name.com. Before launch its nameservers were TinyURL's (ns1 to ns4.tinyurl.com),
+which redirected it to mcsgala.org. To point it at the site, switch it to Name.com's default nameservers, then add:
 
-| Type | Name | Value |
+| Type | Host | Answer |
 | --- | --- | --- |
-| A | @ | 185.199.108.153 |
-| A | @ | 185.199.109.153 |
-| A | @ | 185.199.110.153 |
-| A | @ | 185.199.111.153 |
-| AAAA (optional) | @ | 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153 |
+| TXT | _github-pages-challenge-fitzability | 8cb22cfe9f5cfa3fccdf5fdd8c98b0 (GitHub domain verification; keep it for good) |
+| A | (blank) | 185.199.108.153 |
+| A | (blank) | 185.199.109.153 |
+| A | (blank) | 185.199.110.153 |
+| A | (blank) | 185.199.111.153 |
+| AAAA | (blank) | 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153 |
 | CNAME | www | fitzability.github.io |
 
-First turn off GoDaddy's forwarding for mcsgala.org and delete the two A records it uses today
-(15.197.225.128 and 3.33.251.168). The domain has no email (MX) records to protect. Never add a wildcard (`*`) record.
-mcsgala.com is a separate TinyURL redirect to mcsgala.org and can stay as it is.
+Delete any default parking or wildcard (`*`) records. Then verify the domain in GitHub (profile Settings, Pages,
+mcsgala.com, Verify) and tick Enforce HTTPS in the repository's Pages settings.
+
+mcsgala.org is a separate site at GoDaddy that the print QR code opens. Leave its DNS alone.

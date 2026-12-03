@@ -3,4 +3,4 @@ Allow: /
 Disallow: /scan/
 Disallow: /api/
 
-Sitemap: https://mcsgala.org/sitemap.xml
+Sitemap: https://mcsgala.com/sitemap.xml

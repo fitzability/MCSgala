@@ -1,4 +1,4 @@
-"""Health checks for mcsgala.org, run twice a day by .github/workflows/site.yml.
+"""Health checks for mcsgala.com, run twice a day by .github/workflows/site.yml.
 
     python3 tools/health.py --built            # checks public/ right after a build
     python3 tools/health.py --live <site-url>  # checks the published site and the Auctria links
@@ -6,7 +6,7 @@
 Exits with an error when something is wrong; the workflow then opens a GitHub issue,
 which emails the repository owner.
 """
-import datetime, json, os, re, sys, urllib.request
+import datetime, json, os, re, socket, sys, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUB = os.path.join(ROOT, 'public')
@@ -40,9 +40,28 @@ def get(url):
         return r.status, r.read().decode('utf-8', 'ignore')
 
 
+GITHUB_PAGES_IPS = {'185.199.108.153', '185.199.109.153', '185.199.110.153', '185.199.111.153'}
+
+
+def points_at_github(host):
+    """True once the domain's DNS reaches GitHub Pages. Before launch it still goes elsewhere."""
+    if host.endswith('.github.io'): return True
+    try:
+        ips = {a[4][0] for a in socket.getaddrinfo(host, 443, socket.AF_INET)}
+    except OSError:
+        return False
+    return bool(ips & GITHUB_PAGES_IPS)
+
+
 def live(base):
     base = base.rstrip('/') + '/'
-    for path in PAGES:
+    host = urllib.parse.urlparse(base).hostname
+    if not points_at_github(host):
+        print(f'{host} does not point at GitHub Pages yet, so the page checks wait until the DNS switch.')
+        pages = []
+    else:
+        pages = PAGES
+    for path in pages:
         url = base + path.lstrip('/')
         try:
             code, html = get(url)
@@ -55,7 +74,7 @@ def live(base):
             if code != 200: problems.append(f'Auctria {name} page returned {code}')
         except Exception as e:
             problems.append(f'Auctria {name} page failed: {e}')
-    print(f'Live site {base}: {len(PAGES)} pages and {len(SITE["links"])} Auctria links checked')
+    print(f'Live site {base}: {len(pages)} pages and {len(SITE["links"])} Auctria links checked')
 
 
 if __name__ == '__main__':

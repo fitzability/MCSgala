@@ -1,4 +1,4 @@
-name: Build, publish and check mcsgala.org
+name: Build, publish and check mcsgala.com
 
 # Runs on every push, and twice a day on its own:
 #   6:05 AM and 6:05 PM Eastern (11:05 and 23:05 UTC). GitHub can start scheduled runs a few minutes late.
@@ -92,5 +92,5 @@ jobs:
               await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body: `Failed again on ${when} Eastern. Details: ${run}` });
             } else {
               await github.rest.issues.create({ ...context.repo, title,
-                body: `The ${when} Eastern check of mcsgala.org failed. The site keeps showing the last good numbers.\n\nOpen the run for the reason: ${run}\n\nClose this issue once it's fixed.` });
+                body: `The ${when} Eastern check of mcsgala.com failed. The site keeps showing the last good numbers.\n\nOpen the run for the reason: ${run}\n\nClose this issue once it's fixed.` });
             }
