@@ -4,8 +4,8 @@ Read README.md first. It explains the folders, the build and the deploy.
 
 ## Who this is for
 Tony Fitzgerald, an MCS board member, leads the site. Krista Post (Development Director, events@mcsfl.com)
-owns gala facts and Auctria settings. Cheryl Andrews (COO) approves facts and figures before launch.
-The full plan is the "mcsgala.org build and launch plan" doc in Tony's Claude artifacts.
+owns gala facts and Auctria settings. Tony decides what goes live; no extra sign-off is needed.
+The full plan is the "mcsgala.com build and launch plan" doc in Tony's Claude artifacts (the domain is now mcsgala.org).
 
 ## Rules for any change
 - Build with `python3 build.py` and never hand-edit `public/`.
