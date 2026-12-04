@@ -74,6 +74,11 @@ GitHub Pages hosts the site for free from this repository (Settings, Pages, Sour
 Custom domain: **mcsgala.com**; then **Enforce HTTPS** once GitHub offers it). Preview address before the DNS
 switch: https://fitzability.github.io/MCSgala/ (it redirects to mcsgala.com once the custom domain is set).
 
+**Status, December 4, 2026:** TinyURL had not yet released mcsgala.com, so Don registered mcsgala2027.com
+(GoDaddy) with the records below and forwards mcsgala.com to it. The GitHub custom domain is **mcsgala2027.com**
+for now (Enforce HTTPS on). Its verification TXT value is 5ec4de98c3bf1a54777053971d4b10. When mcsgala.com is
+released, decide with Tony whether to switch the custom domain back.
+
 mcsgala.com is registered at Name.com. Before launch its nameservers were TinyURL's (ns1 to ns4.tinyurl.com),
 which redirected it to mcsgala.org. To point it at the site, switch it to Name.com's default nameservers, then add:
 
