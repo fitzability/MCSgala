@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-08T08:08:51Z",
- "raised": 67839.9,
+ "updated": "2026-12-08T22:15:40Z",
+ "raised": 87839.9,
  "goal": 200000.0,
  "tickets": [
   {
@@ -20,8 +20,8 @@
    "number": "2",
    "price": 20000.0,
    "qty": 1,
-   "left": 1,
-   "logo": null
+   "left": 0,
+   "logo": "https://d3c694vqxew4we.cloudfront.net/500x500/b237891e-cd7c-4a57-b494-1c7afa5c6ec7.png"
   },
   {
    "title": "Harbor of Hope 50th Birthday Venue Sponsor",
