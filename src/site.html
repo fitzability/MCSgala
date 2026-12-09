@@ -134,17 +134,27 @@ img { max-width: 100%; }
 .status { font-weight: 800; font-size: 15px; color: var(--kelp); }
 .status.claimed { color: var(--mist); }
 .card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 8px; }
-.logo-chip { display: flex; align-items: center; justify-content: center; height: 52px; min-width: 120px; max-width: 170px; padding: 6px 10px; border-radius: 12px; background: #fff; }
-.logo-chip img { max-height: 40px; max-width: 150px; object-fit: contain; }
+/* claimed levels: sponsor names above a full-width logo */
+.sponsor { flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px; }
+.sponsor-label { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--mist); }
+.sponsor-names { margin: 0; padding: 0; list-style: none; font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1.25; color: var(--foam); }
+.sponsor-names li + li { margin-top: 4px; }
+.logo-chip { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 120px; padding: 12px; border-radius: 14px; background: #fff; }
+.logo-chip img { width: 100%; max-height: 170px; object-fit: contain; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .filters button { min-height: 42px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer; font: 800 15px var(--body); background: rgba(255,255,255,.08); color: var(--foam); box-shadow: inset 0 0 0 1px var(--glass); }
 .filters button[aria-pressed="true"] { background: var(--sun); color: var(--navy); }
 
-.wall { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 36px; }
-.wall div { display: flex; align-items: center; justify-content: center; width: 150px; height: 104px; padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 14px 30px rgba(0,0,0,.3); animation: floaty 6s ease-in-out infinite; }
-.wall div:nth-child(3n) { animation-delay: -2s; }
-.wall div:nth-child(3n+1) { animation-delay: -4s; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); grid-auto-flow: dense; gap: 18px; margin-top: 36px; text-align: center; }
+.wall figure { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 14px; border-radius: 18px; background: #fff; color: var(--navy); box-shadow: 0 14px 30px rgba(0,0,0,.3); animation: floaty 6s ease-in-out infinite; }
+.wall figure.group { grid-column: span 2; }
+.wall figure:nth-child(3n) { animation-delay: -2s; }
+.wall figure:nth-child(3n+1) { animation-delay: -4s; }
+.wall figcaption ul { margin: 0; padding: 0; list-style: none; font-weight: 800; font-size: 15px; line-height: 1.3; }
+.wall figcaption li + li { margin-top: 2px; }
+.wall .logo { flex: 1; display: flex; align-items: center; justify-content: center; height: 130px; }
+.wall figure.group .logo { height: 190px; }
 .wall img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
 /* locals carousel */
@@ -206,6 +216,11 @@ footer { margin-top: 110px; padding-block: 56px 40px; background: #020c1d; borde
   .head-actions { margin-left: auto; }
   .countdown div { min-width: 70px; }
   .swim.r img.wig, .swim.l img.wig { max-width: 70vw; }
+  .wall { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .wall figure { padding: 10px; }
+  .wall .logo { height: 110px; }
+  .wall figure.group .logo { height: auto; }
+  .wall figcaption ul { font-size: 14px; }
 }
 </style></head><body>
 

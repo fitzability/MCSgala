@@ -16,7 +16,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'public')
 SITE = json.load(open(os.path.join(ROOT, 'content/site.json')))
 FACTS = json.load(open(os.path.join(ROOT, 'content/facts.json')))
-ALTS = json.load(open(os.path.join(ROOT, 'content/sponsor_alts.json')))
+NAMES = json.load(open(os.path.join(ROOT, 'content/sponsor_names.json')))
+NEEDS_NAMES = {}   # level title -> why its logo needs names read; the workflow turns this into a GitHub issue
 SNAP_FILE = os.path.join(ROOT, 'content/snapshot.json')
 DOMAIN = SITE['domain']
 API = 'https://api.auctria.com/API/'
@@ -93,10 +94,39 @@ def logo_file(url, title):
         im.thumbnail((500, 500)); im.save(path, 'WEBP', quality=88)
     return '/img/logos/' + name
 
-def alt_for(title):
-    for k, v in ALTS.items():
-        if norm(k) == norm(title): return v
-    return title + ' logo'
+def sponsor_names(lv):
+    """Sponsor names read off a level's Auctria logo (content/sponsor_names.json).
+    Auctria's public feed has the logo but no buyer names. If the logo changes (a table level
+    gains a sponsor), the names already read stay up and the level is flagged for a fresh read."""
+    entry = next((v for k, v in NAMES.items() if norm(k) == norm(lv['title'])), None)
+    if not entry:
+        if lv.get('logo'): NEEDS_NAMES[lv['title']] = {'logo': lv['logo'], 'why': 'new logo, no names read yet'}
+        return []
+    if lv.get('logo') and entry.get('logo') != lv['logo']:
+        NEEDS_NAMES[lv['title']] = {'logo': lv['logo'], 'why': 'logo changed since the names were read', 'showing': entry['names']}
+    return entry['names']
+
+def alt_for(lv):
+    names = sponsor_names(lv)
+    if len(names) == 1: return names[0] + ' logo'
+    if names: return 'Logos for ' + ', '.join(names[:-1]) + ' and ' + names[-1]
+    return lv['title'] + ' logo'
+
+def sponsor_block(soup, lv, src, partial):
+    """Sponsor name(s) above a bigger logo, for a claimed or partly claimed level."""
+    box = soup.new_tag('div', attrs={'class': 'sponsor'})
+    names = sponsor_names(lv)
+    if names:
+        lab = soup.new_tag('p', attrs={'class': 'sponsor-label'}); lab.string = 'Sponsored so far by' if partial else 'Sponsored by'
+        box.append(lab)
+        ul = soup.new_tag('ul', attrs={'class': 'sponsor-names'})
+        for n in names:
+            li = soup.new_tag('li'); li.string = n; ul.append(li)
+        box.append(ul)
+    chip = soup.new_tag('span', attrs={'class': 'logo-chip'})
+    chip.append(soup.new_tag('img', attrs={'src': src, 'alt': alt_for(lv), 'loading': 'lazy', 'data-from': lv['logo']}))
+    box.append(chip)
+    return box
 
 
 # ---------- apply data and facts to the page ----------
@@ -128,9 +158,7 @@ def apply_snapshot(soup, snap, logos):
         s = card.select_one('p.status'); s.string = label; s['class'] = ['status', 'claimed'] if st == 'claimed' else ['status']
         foot = card.select_one('.card-foot'); foot.clear()
         if st != 'open' and lv['logo'] and lv['title'] in logos:
-            chip = soup.new_tag('span', attrs={'class': 'logo-chip'})
-            chip.append(soup.new_tag('img', attrs={'src': logos[lv['title']], 'alt': alt_for(lv['title']), 'loading': 'lazy', 'data-from': lv['logo']}))
-            foot.append(chip)
+            foot.append(sponsor_block(soup, lv, logos[lv['title']], st == 'partial'))
         if st != 'claimed':
             a = soup.new_tag('a', attrs={'class': 'btn btn-sun btn-small', 'href': sponsor_url(lv['title']), 'rel': 'noopener', 'data-level': lv['title']})
             a.string = 'Sponsor this'; foot.append(a)
@@ -142,9 +170,17 @@ def apply_snapshot(soup, snap, logos):
         wall.clear()
         for lv in snap['levels']:
             if lv['title'] in logos and level_state(lv)[0] != 'open':
-                d = soup.new_tag('div', attrs={'data-level': lv['title']})
-                d.append(soup.new_tag('img', attrs={'src': logos[lv['title']], 'alt': alt_for(lv['title']), 'loading': 'lazy', 'data-from': lv['logo']}))
-                wall.append(d)
+                names = sponsor_names(lv)
+                f = soup.new_tag('figure', attrs={'data-level': lv['title'], 'class': 'group' if len(names) > 1 else ''})
+                if not f['class']: del f['class']
+                if names:
+                    cap = soup.new_tag('figcaption'); ul = soup.new_tag('ul')
+                    for n in names:
+                        li = soup.new_tag('li'); li.string = n; ul.append(li)
+                    cap.append(ul); f.append(cap)
+                box = soup.new_tag('span', attrs={'class': 'logo'})
+                box.append(soup.new_tag('img', attrs={'src': logos[lv['title']], 'alt': alt_for(lv), 'loading': 'lazy', 'data-from': lv['logo']}))
+                f.append(box); wall.append(f)
     gala = datetime.datetime(2027, 2, 20, 18, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=-5)))
     days = max(0, (gala - datetime.datetime.now(datetime.timezone.utc)).days)
     for el in soup.select('#cd-d'): el.string = str(days)
@@ -300,7 +336,12 @@ def main():
 
     base = BeautifulSoup(open(os.path.join(ROOT, 'src/site.html'), encoding='utf-8').read(), 'html.parser')
     apply_facts(base)
+    flag = os.path.join(ROOT, '.sponsor-names-needed.json')
+    if os.path.exists(flag): os.remove(flag)
     apply_snapshot(base, snap, logos)
+    if NEEDS_NAMES:
+        json.dump(NEEDS_NAMES, open(flag, 'w'), indent=1)
+        for t, v in NEEDS_NAMES.items(): print(f"Sponsor names needed: {t} ({v['why']})")
     ga4_snippet(base)
     s = base.new_tag('script', src='/js/track.js', defer=None); base.body.append(s)
 

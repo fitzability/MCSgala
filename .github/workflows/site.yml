@@ -37,6 +37,19 @@ jobs:
         run: python build.py --strict ${{ github.event_name != 'push' && '--log' || '' }}
       - name: Check the built site
         run: python tools/health.py --built
+      - name: Flag sponsor logos that need names read
+        if: github.event_name != 'push' && hashFiles('.sponsor-names-needed.json') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const need = JSON.parse(fs.readFileSync('.sponsor-names-needed.json', 'utf8'));
+            const title = 'Sponsor names needed on the site';
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', per_page: 50 });
+            if (open.data.some(i => i.title === title)) return;
+            const lines = Object.entries(need).map(([level, v]) => `- ${level}: ${v.why}. Logo: ${v.logo}`).join('\n');
+            await github.rest.issues.create({ ...context.repo, title,
+              body: `Auctria has a sponsor logo the site has no names for yet:\n\n${lines}\n\nOpen each logo, read the sponsor names, and update content/sponsor_names.json with the names and the new logo link. Close this issue once that change is pushed.` });
       - name: Save the numbers history
         if: github.event_name != 'push'
         run: |

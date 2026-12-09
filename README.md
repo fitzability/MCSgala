@@ -15,7 +15,7 @@ The site is hosted free on GitHub Pages and rebuilds itself twice a day.
 | `src/llms.txt` | The summary AI assistants read. `{{dress_code}}` style markers fill in from `content/facts.json`. |
 | `content/facts.json` | Answers only MCS can give: dress code, parking and valet, the order of the evening, style partners. A blank answer keeps every sentence that needs it off the site. |
 | `content/site.json` | Page titles and descriptions, the Auctria links, the QR code address, the Google Analytics ID. |
-| `content/sponsor_alts.json` | Sponsor names for the logos, so screen readers say "Bringman Roofing" instead of "logo". |
+| `content/sponsor_names.json` | Sponsor names for each claimed level, read off its Auctria logo (Auctria's public feed has the logo but no buyer names). Shown above the logo on the cards and the thank-you wall, and used as the alt text. Each entry keeps the logo link the names were read from; when Auctria swaps in a new logo, the old names stay up and the next scheduled run opens a "Sponsor names needed on the site" issue. Fix it by opening the logo, reading the names, and updating the entry with the new logo link. |
 | `content/snapshot.json` | Auctria's numbers from the last build. |
 | `content/history.csv` | One line per twice-daily check: time, amount raised, levels open and claimed, sponsor spots left. |
 | `static/` | Images, icons and `js/track.js` (QR code and Auctria click tracking). Copied into `public/` as is. |
